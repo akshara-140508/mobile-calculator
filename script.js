@@ -34,6 +34,89 @@ function isOp(ch) {
   return false;
 }
 
+function parseNumberList(str) {
+  let nums = [];
+  let ops = [];
+  let token = "";
+  let i = 0;
+
+  while (i < str.length) {
+    let ch = str.charAt(i);
+    let isUnaryMinus = false;
+    if (ch === "-") {
+      if (i === 0) {
+        isUnaryMinus = true;
+      } else {
+        let prev = str.charAt(i - 1);
+        if (prev === "+" || prev === "-" || prev === "*" || prev === "/" || prev === "%") {
+          isUnaryMinus = true;
+        }
+      }
+    }
+
+    if (isUnaryMinus === true || (ch >= "0" && ch <= "9") || ch === "." || ch === "%") {
+      token = token + ch;
+      i++;
+    } else if (ch === "+" || ch === "-" || ch === "*" || ch === "/") {
+      if (token === "") {
+        return null;
+      }
+      let numVal = parseTokenValue(token);
+      if (numVal === null || isNaN(numVal) || !isFinite(numVal)) {
+        return null;
+      }
+      nums.push(numVal);
+      ops.push(ch);
+      token = "";
+      i++;
+    } else {
+      return null;
+    }
+  }
+
+  if (token === "") {
+    return null;
+  }
+  let lastNum = parseTokenValue(token);
+  if (lastNum === null || isNaN(lastNum) || !isFinite(lastNum)) {
+    return null;
+  }
+  nums.push(lastNum);
+
+  return { nums: nums, ops: ops };
+}
+
+function parseTokenValue(token) {
+  let pctCount = 0;
+  let core = "";
+  for (let i = 0; i < token.length; i++) {
+    let c = token.charAt(i);
+    if (c === "%") {
+      pctCount++;
+    } else {
+      if (pctCount > 0) {
+        return null;
+      }
+      core = core + c;
+    }
+  }
+
+  if (core === "" || core === "-") {
+    return null;
+  }
+
+  let n = Number(core);
+  if (isNaN(n) || !isFinite(n)) {
+    return null;
+  }
+
+  for (let p = 0; p < pctCount; p++) {
+    n = n / 100;
+  }
+
+  return n;
+}
+
 function solveMath(str) {
   if (str === "") {
     return "";
@@ -42,20 +125,54 @@ function solveMath(str) {
   if (last === "+" || last === "-" || last === "*" || last === "/") {
     return "";
   }
-  let fixed = "";
-  for (let i = 0; i < str.length; i++) {
-    if (str.charAt(i) === "%") {
-      fixed = fixed + "/100";
-    } else {
-      fixed = fixed + str.charAt(i);
-    }
-  }
-  let val = eval(fixed);
-  if (isNaN(val) || !isFinite(val)) {
+
+  let parsed = parseNumberList(str);
+  if (parsed === null) {
     return "Error";
   }
-  val = Math.round(val * 100000000) / 100000000;
-  return String(val);
+
+  let nums = parsed.nums;
+  let ops = parsed.ops;
+
+  let i = 0;
+  while (i < ops.length) {
+    if (ops[i] === "*" || ops[i] === "/") {
+      let a = nums[i];
+      let b = nums[i + 1];
+      let res = 0;
+      if (ops[i] === "*") {
+        res = a * b;
+      } else {
+        if (b === 0) {
+          return "Error";
+        }
+        res = a / b;
+      }
+      if (isNaN(res) || !isFinite(res)) {
+        return "Error";
+      }
+      nums.splice(i, 2, res);
+      ops.splice(i, 1);
+    } else {
+      i++;
+    }
+  }
+
+  let total = nums[0];
+  for (let j = 0; j < ops.length; j++) {
+    if (ops[j] === "+") {
+      total = total + nums[j + 1];
+    } else if (ops[j] === "-") {
+      total = total - nums[j + 1];
+    }
+  }
+
+  if (isNaN(total) || !isFinite(total)) {
+    return "Error";
+  }
+
+  total = Math.round(total * 100000000) / 100000000;
+  return String(total);
 }
 
 function refreshScreen() {
