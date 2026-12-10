@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="calculator" id="calcBox">
+  <div class="top-bar">
+    <button class="top-icon-btn" id="expandBtn" onclick="toggleSize()">&#8601;&#8599;</button>
+    <span class="badge">CALC</span>
+  </div>
+
+  <div class="display">
+    <div class="expression" id="exprBox"></div>
+    <div class="preview" id="ansBox"></div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-top" onclick="clearScreen()">AC</button>
+    <button class="btn-top" onclick="addChar('%')">&#37;</button>
+    <button class="btn-top" onclick="deleteLast()">&#9003;</button>
+    <button class="btn-op" onclick="addChar('/')">&divide;</button>
+
+    <button class="btn-num" onclick="addChar('7')">7</button>
+    <button class="btn-num" onclick="addChar('8')">8</button>
+    <button class="btn-num" onclick="addChar('9')">9</button>
+    <button class="btn-op" onclick="addChar('*')">&times;</button>
+
+    <button class="btn-num" onclick="addChar('4')">4</button>
+    <button class="btn-num" onclick="addChar('5')">5</button>
+    <button class="btn-num" onclick="addChar('6')">6</button>
+    <button class="btn-op" onclick="addChar('-')">&minus;</button>
+
+    <button class="btn-num" onclick="addChar('1')">1</button>
+    <button class="btn-num" onclick="addChar('2')">2</button>
+    <button class="btn-num" onclick="addChar('3')">3</button>
+    <button class="btn-op" onclick="addChar('+')">&plus;</button>
+
+    <button class="btn-num" onclick="addChar('00')">00</button>
+    <button class="btn-num" onclick="addChar('0')">0</button>
+    <button class="btn-num" onclick="addChar('.')">&#46;</button>
+    <button class="btn-equals" onclick="showResult()">&equals;</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
