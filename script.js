@@ -34,6 +34,13 @@ function isOp(ch) {
   return false;
 }
 
+function isMathOp(ch) {
+  if (ch === "+" || ch === "-" || ch === "*" || ch === "/") {
+    return true;
+  }
+  return false;
+}
+
 function parseNumberList(str) {
   let nums = [];
   let ops = [];
@@ -48,7 +55,7 @@ function parseNumberList(str) {
         isUnaryMinus = true;
       } else {
         let prev = str.charAt(i - 1);
-        if (prev === "+" || prev === "-" || prev === "*" || prev === "/" || prev === "%") {
+        if (isMathOp(prev) || prev === "%") {
           isUnaryMinus = true;
         }
       }
@@ -57,7 +64,7 @@ function parseNumberList(str) {
     if (isUnaryMinus === true || (ch >= "0" && ch <= "9") || ch === "." || ch === "%") {
       token = token + ch;
       i++;
-    } else if (ch === "+" || ch === "-" || ch === "*" || ch === "/") {
+    } else if (isMathOp(ch)) {
       if (token === "") {
         return null;
       }
@@ -122,7 +129,7 @@ function solveMath(str) {
     return "";
   }
   let last = str.charAt(str.length - 1);
-  if (last === "+" || last === "-" || last === "*" || last === "/") {
+  if (isMathOp(last)) {
     return "";
   }
 
@@ -209,7 +216,7 @@ function getLastPart(str) {
   let part = "";
   for (let i = 0; i < str.length; i++) {
     let ch = str.charAt(i);
-    if (isOp(ch)) {
+    if (isMathOp(ch)) {
       part = "";
     } else {
       part = part + ch;
@@ -234,10 +241,23 @@ function addChar(ch) {
     }
   }
 
+  if (ch === "%") {
+    if (currentText === "") {
+      return;
+    }
+    let lastCh = currentText.charAt(currentText.length - 1);
+    if (isMathOp(lastCh)) {
+      return;
+    }
+    currentText = currentText + "%";
+    refreshScreen();
+    return;
+  }
+
   let lastPart = getLastPart(currentText);
 
   if (ch === ".") {
-    if (lastPart.indexOf(".") !== -1) {
+    if (lastPart.indexOf(".") !== -1 || lastPart.indexOf("%") !== -1) {
       return;
     }
     if (lastPart === "") {
@@ -248,6 +268,9 @@ function addChar(ch) {
   }
 
   if (ch === "0" || ch === "00") {
+    if (lastPart.indexOf("%") !== -1) {
+      return;
+    }
     if (lastPart === "") {
       currentText = currentText + "0";
       refreshScreen();
@@ -258,7 +281,13 @@ function addChar(ch) {
     }
   }
 
-  if (isOp(ch)) {
+  if (ch >= "1" && ch <= "9") {
+    if (lastPart.indexOf("%") !== -1) {
+      return;
+    }
+  }
+
+  if (isMathOp(ch)) {
     if (currentText === "") {
       if (ch === "-") {
         currentText = "-";
@@ -267,7 +296,7 @@ function addChar(ch) {
       return;
     }
     let prevChar = currentText.charAt(currentText.length - 1);
-    if (prevChar === "+" || prevChar === "-" || prevChar === "*" || prevChar === "/") {
+    if (isMathOp(prevChar)) {
       currentText = currentText.substring(0, currentText.length - 1) + ch;
       refreshScreen();
       return;
